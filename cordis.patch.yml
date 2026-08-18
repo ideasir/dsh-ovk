@@ -1,0 +1,45 @@
+# dsh-ovk — DSH × OpenViking 记忆桥接插件层。
+#
+# 自包含 cordis 插件：注册 ovk_find / ovk_remember / ovk_status 三个工具，
+# 注册 system prompt 节（order 130，工具引导区），
+# 注册 settings 命名空间（ovk）和 Typert Remote 服务（remote.ovk）。
+# 全部走官方 cordis API，不修改任何 @deepseek-ai/* 源码。
+#
+# 配置项全部可选且带默认值；OVK 连接参数可从 /root/.openviking/ovcli.conf
+# 自动读取，无需手工配置。
+#
+# 智能体隔离（agentUsers）：
+#   每个智能体可通过独立的 OVK user 实现记忆完全隔离。
+#   key = 智能体 preset ID，value = { account, user, apiKey }
+#   智能体检测：自动读取 ctx.agents.currentInitiator().preset.id
+#   无 agentUsers 配置或无 preset 上下文时，使用默认共享用户。
+#   工具的 global=true 参数可跳过隔离，使用共享用户空间。
+#
+# v0.1.0-rc.8 变更：
+#   - 智能体隔离：基于 OVK user API Key 实现 per-agent 数据隔离
+#   - agentUsers 配置字段（settings 命名空间，host 写入）
+#   - provisionAgentUser Remote 方法（admin API 自动创建用户）
+#   - ovk_status 显示智能体隔离状态
+#   - System prompt 动态注入当前智能体信息
+- insert:
+    - id: ovk
+      name: dsh-ovk
+      config:
+        baseUrl: http://127.0.0.1:1933
+        # 远程地址（留空 = 使用 baseUrl）。设置面板存 settings 命名空间，持久化
+        ovkRemoteUrl: ''
+        account: main
+        user: default
+        autoContext: false
+        maxMemories: 3
+        findTimeoutMs: 15000
+        # 智能体隔离配置（示例）
+        # agentUsers:
+        #   standard:
+        #     account: dsh
+        #     user: agent-standard
+        #     apiKey: <通过 provisionAgentUser 自动创建>
+        #   code:
+        #     account: dsh
+        #     user: agent-code
+        #     apiKey: <通过 provisionAgentUser 自动创建>
